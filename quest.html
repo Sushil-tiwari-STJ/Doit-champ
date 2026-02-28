@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUEST — Task Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafaf8;
+    --surface: #ffffff;
+    --border: #e8e8e4;
+    --text: #1a1a1a;
+    --muted: #9a9a94;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --gold: #f59e0b;
+    --gold-light: #fffbeb;
+    --green: #10b981;
+    --green-light: #ecfdf5;
+    --red: #ef4444;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ─── PAGES ─── */
+  .page { display: none; width: 100%; min-height: 100vh; }
+  .page.active { display: flex; }
+
+  /* ─── LOGIN PAGE ─── */
+  #login-page {
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 20%, #eff6ff 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, #fffbeb 0%, transparent 50%);
+    flex-direction: column;
+    padding: 20px;
+    animation: pageFade 0.5s ease;
+  }
+
+  @keyframes pageFade {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 44px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: var(--shadow-md);
+    animation: cardIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: scale(0.92) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .login-icon {
+    width: 52px;
+    height: 52px;
+    background: var(--accent);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    font-size: 24px;
+  }
+
+  .login-card h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: -0.02em;
+  }
+
+  .login-card p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 32px;
+    font-weight: 300;
+  }
+
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+
+  .login-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    letter-spacing: 0.01em;
+  }
+
+  .login-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+  }
+
+  .login-btn:active { transform: translateY(0); }
+
+  .login-note {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 20px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .login-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: var(--red);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .credit-login {
+    margin-top: 24px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    text-align: center;
+  }
+
+  /* ─── APP PAGE ─── */
+  #app-page {
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 20px 80px;
+    animation: pageFade 0.4s ease;
+  }
+
+  .app-wrap { width: 100%; max-width: 600px; }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+
+  .app-logo {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .app-logo .dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px 6px 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: box-shadow 0.15s;
+    box-shadow: var(--shadow);
+  }
+
+  .user-pill:hover { box-shadow: var(--shadow-md); }
+
+  .avatar {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* ─── XP BAR ─── */
+  .xp-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .xp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .level-badge {
+    background: var(--accent);
+    color: white;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 100px;
+    letter-spacing: 0.04em;
+  }
+
+  .xp-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .xp-bar-bg {
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .xp-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #60a5fa);
+    border-radius: 100px;
+    transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 16px;
+  }
+
+  .stat-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .stat-chip .icon { font-size: 0.95rem; }
+  .stat-chip.gold { background: var(--gold-light); border-color: #fde68a; color: #92400e; }
+  .stat-chip.green { background: var(--green-light); border-color: #a7f3d0; color: #065f46; }
+  .stat-chip.streak { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+
+  /* ─── INPUT ─── */
+  .input-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .input-row input {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-row input:focus { border-color: var(--accent); }
+
+  .add-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+    white-space: nowrap;
+  }
+
+  .add-btn:hover { background: #1d4ed8; transform: translateY(-1px); }
+
+  .priority-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .priority-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-right: 4px;
+  }
+
+  .prio-btn {
+    padding: 5px 14px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--muted);
+  }
+
+  .prio-btn.active-low { background: var(--green-light); border-color: #a7f3d0; color: #065f46; }
+  .prio-btn.active-medium { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+  .prio-btn.active-high { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+  /* ─── FILTERS ─── */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 6px 16px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.15s;
+    box-shadow: var(--shadow);
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* ─── TASKS ─── */
+  .task-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .task {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    transition: all 0.2s;
+    animation: taskIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @keyframes taskIn {
+    from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .task::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 12px 0 0 12px;
+  }
+
+  .task.prio-low::before { background: var(--green); }
+  .task.prio-medium::before { background: var(--gold); }
+  .task.prio-high::before { background: var(--red); }
+
+  .task:hover { box-shadow: var(--shadow-md); border-color: #d4d4ce; }
+  .task.done { opacity: 0.55; }
+  .task.done .task-text { text-decoration: line-through; color: var(--muted); }
+
+  .check-btn {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: all 0.2s;
+    color: transparent;
+  }
+
+  .check-btn:hover { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+  .task.done .check-btn { background: var(--green); border-color: var(--green); color: white; }
+
+  .task-body { flex: 1; min-width: 0; }
+  .task-text { font-size: 0.92rem; font-weight: 400; line-height: 1.4; }
+
+  .task-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .xp-pill {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    background: var(--accent-light);
+    color: var(--accent);
+    border-radius: 100px;
+    padding: 2px 8px;
+    font-weight: 700;
+  }
+
+  .task.done .xp-pill { background: var(--green-light); color: var(--green); }
+
+  .prio-tag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-radius: 100px;
+    padding: 2px 8px;
+  }
+
+  .prio-tag.low { background: var(--green-light); color: #065f46; }
+  .prio-tag.medium { background: var(--gold-light); color: #92400e; }
+  .prio-tag.high { background: #fef2f2; color: #991b1b; }
+
+  .task-time {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+
+  .del-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+    line-height: 1;
+  }
+
+  .task:hover .del-btn { opacity: 1; }
+  .del-btn:hover { color: var(--red); }
+
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty .e-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .empty p { font-size: 0.88rem; font-weight: 300; }
+
+  /* ─── BOTTOM ─── */
+  .bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .clear-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+
+  .clear-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .credit {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  /* ─── TOAST / LEVEL UP ─── */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+    opacity: 0;
+    z-index: 999;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* ─── CONFETTI ─── */
+  .confetti-piece {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 9999;
+    animation: confettiFall 1s ease-out forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(120px) rotate(540deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN PAGE ═══ -->
+<div class="page active" id="login-page">
+  <div class="login-card">
+    <div class="login-icon">⚔️</div>
+    <h1>Welcome Back</h1>
+    <p>Sign in to continue your quest</p>
+
+    <div class="login-error" id="login-error">Incorrect credentials. Try demo / demo123</div>
+
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="Enter username" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password" />
+    </div>
+
+    <button class="login-btn" onclick="login()">Sign In →</button>
+
+    <div class="login-note">demo / demo123 · or any username + password</div>
+    <div class="credit-login">A project by Sushil Kumar Tiwari</div>
+  </div>
+</div>
+
+<!-- ═══ APP PAGE ═══ -->
+<div class="page" id="app-page">
+  <div class="app-wrap">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="app-logo"><span class="dot"></span> QUEST</div>
+      <div class="user-pill" onclick="logout()">
+        <div class="avatar" id="user-avatar">S</div>
+        <span id="user-name">User</span>
+        <span style="color:var(--muted);font-size:0.8rem">↗</span>
+      </div>
+    </div>
+
+    <!-- XP / Level -->
+    <div class="xp-section">
+      <div class="xp-top">
+        <div class="level-badge" id="level-badge">LVL 1</div>
+        <div class="xp-label" id="xp-label">0 / 100 XP</div>
+      </div>
+      <div class="xp-bar-bg">
+        <div class="xp-bar" id="xp-bar" style="width:0%"></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-chip gold"><span class="icon">⭐</span> <span id="total-xp">0</span> Total XP</div>
+        <div class="stat-chip green"><span class="icon">✅</span> <span id="done-count">0</span> Done</div>
+        <div class="stat-chip streak"><span class="icon">🔥</span> <span id="streak">0</span> Streak</div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-section">
+      <div class="input-row">
+        <input type="text" id="task-input" placeholder="Add a new quest..." maxlength="120" />
+        <button class="add-btn" onclick="addTask()">+ Add</button>
+      </div>
+      <div class="priority-row">
+        <span class="priority-label">Priority</span>
+        <button class="prio-btn active-low" data-p="low" onclick="setPriority('low',this)">Low +10</button>
+        <button class="prio-btn" data-p="medium" onclick="setPriority('medium',this)">Medium +25</button>
+        <button class="prio-btn" data-p="high" onclick="setPriority('high',this)">High +50</button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('active',this)">Active</button>
+      <button class="filter-btn" onclick="setFilter('done',this)">Done</button>
+    </div>
+
+    <!-- Task list -->
+    <div class="task-list" id="task-list"></div>
+
+    <!-- Bottom -->
+    <div class="bottom-bar">
+      <button class="clear-btn" onclick="clearDone()">Clear Completed</button>
+      <div class="credit">
+        A project by<br><strong>Sushil Kumar Tiwari</strong>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">🎉 +25 XP!</div>
+
+<script>
+  // ── State ──
+  let currentUser = null;
+  let tasks = [];
+  let xp = 0;
+  let totalXp = 0;
+  let streak = 0;
+  let filter = 'all';
+  let priority = 'low';
+
+  const XP_MAP = { low: 10, medium: 25, high: 50 };
+  const XP_PER_LEVEL = 100;
+
+  // ── Login ──
+  function login() {
+    const user = document.getElementById('login-user').value.trim();
+    const pass = document.getElementById('login-pass').value.trim();
+    const err = document.getElementById('login-error');
+
+    if (!user || !pass) { err.textContent = 'Please enter username and password.'; err.style.display = 'block'; return; }
+    err.style.display = 'none';
+
+    currentUser = user;
+    const stored = JSON.parse(localStorage.getItem('quest_' + user) || 'null');
+    if (stored) { tasks = stored.tasks || []; xp = stored.xp || 0; totalXp = stored.totalXp || 0; streak = stored.streak || 0; }
+    else { tasks = []; xp = 0; totalXp = 0; streak = 0; }
+
+    document.getElementById('user-name').textContent = user;
+    document.getElementById('user-avatar').textContent = user[0].toUpperCase();
+
+    showPage('app-page');
+    render();
+  }
+
+  function logout() {
+    save();
+    currentUser = null;
+    document.getElementById('login-user').value = '';
+    document.getElementById('login-pass').value = '';
+    showPage('login-page');
+  }
+
+  document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+  document.getElementById('task-input').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+
+  // ── Pages ──
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ── Priority ──
+  function setPriority(p, btn) {
+    priority = p;
+    document.querySelectorAll('.prio-btn').forEach(b => {
+      b.className = 'prio-btn';
+    });
+    btn.className = 'prio-btn active-' + p;
+  }
+
+  // ── Tasks ──
+  function addTask() {
+    const text = document.getElementById('task-input').value.trim();
+    if (!text) return;
+    tasks.unshift({
+      id: Date.now(),
+      text,
+      priority,
+      done: false,
+      xp: XP_MAP[priority],
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    document.getElementById('task-input').value = '';
+    save(); render();
+  }
+
+  function toggleTask(id) {
+    const t = tasks.find(t => t.id === id);
+    if (!t) return;
+    if (!t.done) {
+      t.done = true;
+      gainXP(t.xp, t.priority);
+      streak++;
+      spawnConfetti();
+    } else {
+      t.done = false;
+      xp = Math.max(0, xp - t.xp);
+      totalXp = Math.max(0, totalXp - t.xp);
+      streak = Math.max(0, streak - 1);
+    }
+    save(); render();
+  }
+
+  function deleteTask(id) {
+    const t = tasks.find(t => t.id === id);
+    if (t && t.done) { xp = Math.max(0, xp - t.xp); totalXp = Math.max(0, totalXp - t.xp); }
+    tasks = tasks.filter(t => t.id !== id);
+    save(); render();
+  }
+
+  function clearDone() {
+    tasks = tasks.filter(t => !t.done);
+    save(); render();
+  }
+
+  function setFilter(f, btn) {
+    filter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  // ── XP ──
+  function gainXP(amount, prio) {
+    const prevLevel = getLevel();
+    xp += amount;
+    totalXp += amount;
+    const newLevel = getLevel();
+    const label = prio === 'high' ? '🔥 +50 XP! Critical Hit!' : prio === 'medium' ? '⚡ +25 XP!' : '✅ +10 XP!';
+    showToast(label);
+    if (newLevel > prevLevel) setTimeout(() => showToast('🏆 LEVEL UP! You are now Level ' + newLevel + '!'), 1000);
+  }
+
+  function getLevel() { return Math.floor(totalXp / XP_PER_LEVEL) + 1; }
+
+  // ── Render ──
+  function render() {
+    const doneCount = tasks.filter(t => t.done).length;
+    const level = getLevel();
+    const xpInLevel = totalXp % XP_PER_LEVEL;
+    const pct = (xpInLevel / XP_PER_LEVEL) * 100;
+
+    document.getElementById('level-badge').textContent = 'LVL ' + level;
+    document.getElementById('xp-label').textContent = xpInLevel + ' / ' + XP_PER_LEVEL + ' XP';
+    document.getElementById('xp-bar').style.width = pct + '%';
+    document.getElementById('total-xp').textContent = totalXp;
+    document.getElementById('done-count').textContent = doneCount;
+    document.getElementById('streak').textContent = streak;
+
+    const filtered = tasks.filter(t => {
+      if (filter === 'active') return !t.done;
+      if (filter === 'done') return t.done;
+      return true;
+    });
+
+    const list = document.getElementById('task-list');
+
+    if (!filtered.length) {
+      const msgs = {
+        all: ['🗡️', 'No quests yet. Add one above!'],
+        active: ['🏆', 'All quests complete! Hero!'],
+        done: ['📜', 'No completed quests yet.']
+      };
+      const [icon, msg] = msgs[filter];
+      list.innerHTML = `<div class="empty"><div class="e-icon">${icon}</div><p>${msg}</p></div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(t => `
+      <div class="task ${t.done ? 'done' : ''} prio-${t.priority}">
+        <button class="check-btn" onclick="toggleTask(${t.id})" title="${t.done ? 'Undo' : 'Complete'}">${t.done ? '✓' : ''}</button>
+        <div class="task-body">
+          <div class="task-text">${escHtml(t.text)}</div>
+          <div class="task-meta">
+            <span class="xp-pill">${t.done ? '✓' : '+'} ${t.xp} XP</span>
+            <span class="prio-tag ${t.priority}">${t.priority}</span>
+            <span class="task-time">${t.time}</span>
+          </div>
+        </div>
+        <button class="del-btn" onclick="deleteTask(${t.id})" title="Delete">✕</button>
+      </div>
+    `).join('');
+  }
+
+  // ── Utils ──
+  function save() {
+    if (!currentUser) return;
+    localStorage.setItem('quest_' + currentUser, JSON.stringify({ tasks, xp, totalXp, streak }));
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function spawnConfetti() {
+    const colors = ['#2563eb','#f59e0b','#10b981','#ef4444','#8b5cf6','#ec4899'];
+    for (let i = 0; i < 14; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `
+        left: ${30 + Math.random()*40}%;
+        top: ${40 + Math.random()*20}%;
+        background: ${colors[Math.floor(Math.random()*colors.length)]};
+        border-radius: ${Math.random()>0.5?'50%':'2px'};
+        animation-delay: ${Math.random()*0.3}s;
+        animation-duration: ${0.7+Math.random()*0.6}s;
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1200);
+    }
+  }
+</script>
+</body>
+</html>
